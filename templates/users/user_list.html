@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Пользователи{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>Все пользователи</h1>
+    <p class="muted">Открывать можно только свой профиль и профили людей из списка друзей.</p>
+    <div class="grid">
+        {% for listed_user in users %}
+            <div class="user-card">
+                <strong>{{ listed_user.username }}</strong>
+                <p>{{ listed_user.first_name }} {{ listed_user.last_name }}</p>
+                <p class="muted">{{ listed_user.email }}</p>
+                {% if listed_user == user or listed_user.id in friend_ids %}
+                    <a href="{% url 'profile' listed_user.username %}">Открыть профиль</a>
+                {% else %}
+                    <p class="muted">Профиль скрыт до добавления в друзья.</p>
+                    <form class="inline-form" method="post" action="{% url 'add_friend' listed_user.username %}">
+                        {% csrf_token %}
+                        <button type="submit">Добавить в друзья</button>
+                    </form>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
